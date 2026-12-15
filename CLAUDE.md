@@ -6,7 +6,7 @@ The task is described in `README.md`, split into tiers. These rules cover how we
 
 - Work only on the step we agreed on. No extra features, refactors or "while I'm here" fixes; mention ideas instead of implementing them.
 - One step is one function or piece of functionality, together with its unit tests.
-- Each tier has its own branch, created from an up-to-date `main`: `tier-1`, `tier-2`, `tier-3`. Merging to `main` is the user's decision.
+- Each tier has its own branch, created from an up-to-date `main`: `tier-1`, `tier-2-gaps`, `tier-2-streaming`, `tier-3`. Tier 2 is split into two parts, each with its own branch and PR. Merging to `main` is the user's decision.
 
 ## The loop for each step
 
