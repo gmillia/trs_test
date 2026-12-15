@@ -48,3 +48,4 @@ Before saying a tier is complete, run the full `npm run test` and `npx tsc`, and
 There is no linter, so keep to these by hand:
 
 - Put a blank line before and after each `if` block, unless it is the first or last thing in its enclosing block.
+- Always use braces for `if`, even for a single statement: `{` on the same line after a space, `}` on its own line.
