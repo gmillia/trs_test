@@ -7,3 +7,8 @@ import type { Config, Reading, WindowSummary } from './types.ts';
 export function summarize(readings: Reading[], config: Config): WindowSummary[] {
   throw new Error('not implemented');
 }
+
+/** Whether `seq` has already arrived from the device that `deviceSeenSeqs` belongs to. */
+export function isSeqSeenForDevice(deviceSeenSeqs: ReadonlySet<number>, seq: number): boolean {
+  return deviceSeenSeqs.has(seq);
+}
