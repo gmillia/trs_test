@@ -6,20 +6,20 @@ const validRange = { min: -40, max: 125 };
 
 test('isValidValue accepts values inside the range, bounds included', () => {
   for (const value of [-40, 0, 20.5, 125]) {
-    assert.equal(isValidValue(value, validRange), true, `value: ${value}`);
+    assert.equal(isValidValue(value, validRange.min, validRange.max), true, `value: ${value}`);
   }
 });
 
 test('isValidValue rejects values just outside the range', () => {
   for (const value of [-40.001, 125.001]) {
-    assert.equal(isValidValue(value, validRange), false, `value: ${value}`);
+    assert.equal(isValidValue(value, validRange.min, validRange.max), false, `value: ${value}`);
   }
 });
 
-test('isValidValue rejects values that are not finite numbers, whatever the range', () => {
+test('isValidValue rejects values that are not finite, even with an unbounded range', () => {
   const unbounded = { min: -Infinity, max: Infinity };
-  for (const value of [null, NaN, Infinity, -Infinity]) {
-    assert.equal(isValidValue(value, unbounded), false, `value: ${value}`);
+  for (const value of [NaN, Infinity, -Infinity]) {
+    assert.equal(isValidValue(value, unbounded.min, unbounded.max), false, `value: ${value}`);
   }
 });
 

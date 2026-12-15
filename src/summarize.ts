@@ -1,9 +1,15 @@
 import { ingestReadings } from './services/ingestReadings.ts';
-import { addToWindow, toWindowSummary, windowStartOf, type WindowStats } from './services/windows.ts';
+import {
+  addToWindow,
+  toWindowSummary,
+  windowStartOf,
+  type DeviceWindows,
+  type WindowStats,
+} from './services/windows.ts';
 import type { Config, Reading, WindowSummary } from './types.ts';
 
-/** Totals per window, keyed by window start. */
-type DeviceWindows = Map<number, WindowStats>;
+/** The windows of every device, keyed by `deviceId`. */
+type WindowsByDevice = Map<string, DeviceWindows>;
 
 /**
  * Tier 1. Clean `readings` (given in arrival order) and summarize each
@@ -14,30 +20,30 @@ type DeviceWindows = Map<number, WindowStats>;
  */
 export function summarize(readings: Reading[], config: Config): WindowSummary[] {
   const ingestedReadings = ingestReadings(readings, config);
-  const devices = new Map<string, DeviceWindows>();
+  const windowsByDevice: WindowsByDevice = new Map<string, DeviceWindows>();
 
   for (const { deviceId, ts, value } of ingestedReadings) {
-    let windows = devices.get(deviceId);
+    let windows = windowsByDevice.get(deviceId);
 
     if (windows === undefined) {
-      windows = new Map();
-      devices.set(deviceId, windows);
+      windows = new Map<number, WindowStats>();
+      windowsByDevice.set(deviceId, windows);
     }
 
     addToWindow(windows, windowStartOf(ts, config.windowMs), value);
   }
 
-  return toSortedSummaries(devices);
+  return toSortedSummaries(windowsByDevice);
 }
 
 /**
  * Turn the totals into the output: build one summary per device and window, then sort them with
  * `compareSummaries`.
  */
-function toSortedSummaries(devices: Map<string, DeviceWindows>): WindowSummary[] {
+function toSortedSummaries(windowsByDevice: WindowsByDevice): WindowSummary[] {
   const summaries: WindowSummary[] = [];
 
-  for (const [deviceId, windows] of devices) {
+  for (const [deviceId, windows] of windowsByDevice) {
     for (const [windowStart, stats] of windows) {
       summaries.push(toWindowSummary(deviceId, windowStart, stats));
     }

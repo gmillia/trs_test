@@ -1,7 +1,14 @@
 import type { Config, Reading, WindowSummary } from '../types.ts';
 import { isTooLate, isValidValue } from './rules.ts';
 import { addSeqToRanges, forgetOldRanges, isSeqInRanges, type SeqRange } from './seqRanges.ts';
-import { addToWindow, isWindowFinal, toWindowSummary, windowStartOf, type WindowStats } from './windows.ts';
+import {
+  addToWindow,
+  isWindowFinal,
+  toWindowSummary,
+  windowStartOf,
+  type DeviceWindows,
+  type WindowStats,
+} from './windows.ts';
 
 /** Everything the stream remembers about one device. Old entries are removed as `newestTs` advances. */
 export type DeviceState = {
@@ -9,13 +16,13 @@ export type DeviceState = {
   newestTs: number | undefined;
   /** Seqs that have arrived, including those of invalid readings. Only used to spot duplicates. */
   seqRanges: SeqRange[];
-  /** Totals of the windows that can still change, keyed by window start. */
-  openWindows: Map<number, WindowStats>;
+  /** Totals of the windows that can still change. */
+  openWindows: DeviceWindows;
 };
 
 /** The state of a device that has not sent anything yet. */
 export function createDeviceState(): DeviceState {
-  return { newestTs: undefined, seqRanges: [], openWindows: new Map() };
+  return { newestTs: undefined, seqRanges: [], openWindows: new Map<number, WindowStats>() };
 }
 
 /**
@@ -40,8 +47,7 @@ export function pushDeviceReading(device: DeviceState, reading: Reading, config:
   // Record the seq before checking the value: a resend of an invalid reading is still a duplicate.
   addSeqToRanges(device.seqRanges, seq, ts);
 
-  // isValidValue also rejects null; the explicit check is what narrows the type.
-  if (value === null || !isValidValue(value, config.validRange)) {
+  if (value === null || !isValidValue(value, config.validRange.min, config.validRange.max)) {
     return [];
   }
 
@@ -60,7 +66,7 @@ export function pushDeviceReading(device: DeviceState, reading: Reading, config:
 /** Removes the windows that can no longer change from `openWindows`, and returns their summaries. */
 function takeFinalWindows(
   deviceId: string,
-  openWindows: Map<number, WindowStats>,
+  openWindows: DeviceWindows,
   newestTs: number,
   config: Config,
 ): WindowSummary[] {
