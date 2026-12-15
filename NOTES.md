@@ -13,3 +13,4 @@
 ## Assumptions
 
 - `ts` and `seq` are always valid numbers. The README only describes bad `value`s, so nothing checks the other fields.
+- A gap needs an accepted reading on both sides, so silence before a device's first reading or after its last one is not reported.
