@@ -1,6 +1,6 @@
-import { isTooLate, isValidValue } from './rules.ts';
+import { isTooLate, isValidValue } from './services/rules.ts';
+import { addToWindow, averageOf, windowStartOf, type WindowStats } from './services/windows.ts';
 import type { Config, Reading, WindowSummary } from './types.ts';
-import { addToWindow, averageOf, windowStartOf, type WindowStats } from './windows.ts';
 
 /** What `summarize` tracks for one device while it reads the input. */
 type DeviceState = {

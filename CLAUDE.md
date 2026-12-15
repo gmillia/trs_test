@@ -40,7 +40,7 @@ Before saying a tier is complete, run the full `npm run test` and `npx tsc`, and
 - Node runs the `.ts` files directly, so use erasable syntax only: no `enum`, `namespace` or constructor parameter properties.
 - Import with `.ts` extensions, and use `import type` for types.
 - Keep the exports and signatures in `src/index.ts` working.
-- Tests go in `test/*.test.ts` and use `node:test`.
+- Tests go in `test/`, mirroring `src/` (e.g. `test/services/rules.test.ts`), and use `node:test`.
 - Record assumptions, skipped work and any new dependency or structural change in `NOTES.md`.
 
 ## Code style
