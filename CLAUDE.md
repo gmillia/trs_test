@@ -42,3 +42,9 @@ Before saying a tier is complete, run the full `npm run test` and `npx tsc`, and
 - Keep the exports and signatures in `src/index.ts` working.
 - Tests go in `test/*.test.ts` and use `node:test`.
 - Record assumptions, skipped work and any new dependency or structural change in `NOTES.md`.
+
+## Code style
+
+There is no linter, so keep to these by hand:
+
+- Put a blank line before and after each `if` block, unless it is the first or last thing in its enclosing block.
