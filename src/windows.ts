@@ -25,3 +25,8 @@ export function addToWindow(windows: Map<number, WindowStats>, windowStart: numb
   stats.max = Math.max(stats.max, value);
   stats.sum += value;
 }
+
+/** Average of the values in a window. Not rounded; rounding is left to whoever displays it. */
+export function averageOf({ sum, count }: WindowStats): number {
+  return sum / count;
+}

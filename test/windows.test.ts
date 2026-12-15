@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addToWindow, windowStartOf, type WindowStats } from '../src/windows.ts';
+import { addToWindow, averageOf, windowStartOf, type WindowStats } from '../src/windows.ts';
 
 test('windowStartOf rounds down to a multiple of windowMs', () => {
   assert.equal(windowStartOf(60_000, 60_000), 60_000);
@@ -34,4 +34,8 @@ test('addToWindow keeps windows separate', () => {
       [60_000, { count: 1, min: 10, max: 10, sum: 10 }],
     ]),
   );
+});
+
+test('averageOf divides the sum by the count without rounding', () => {
+  assert.equal(averageOf({ count: 3, min: 1, max: 2, sum: 5 }), 5 / 3);
 });

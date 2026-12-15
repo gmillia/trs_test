@@ -1,4 +1,4 @@
-// Tier 1 tests. These fail until `summarize` is implemented.
+// Tier 1 tests.
 // Tests for Tier 2 and Tier 3 are yours to write.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -137,4 +137,47 @@ test('isSeqSeenForDevice does not record the seq it checks', () => {
   const deviceSeenSeqs = new Set<number>();
   assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 7), false);
   assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 7), false);
+});
+
+test('a valid resend of an invalid reading is still a duplicate', () => {
+  assert.deepEqual(summarize([r('a', 1_000, null, 7), r('a', 1_000, 5, 7)], config), []);
+});
+
+test('an accepted older reading does not move the newest timestamp back', () => {
+  // 4 000 is too late against 10 000, but would not be against 6 000.
+  const out = summarize([r('a', 10_000, 1), r('a', 6_000, 3), r('a', 4_000, 100)], config);
+  assert.deepEqual(out, [{ deviceId: 'a', windowStart: 0, count: 2, min: 1, max: 3, avg: 2 }]);
+});
+
+test('device ids are sorted by plain string comparison', () => {
+  const out = summarize([r('a', 1_000, 1), r('a10', 1_000, 1), r('B', 1_000, 1), r('a2', 1_000, 1)], config);
+  assert.deepEqual(
+    out.map((w) => w.deviceId),
+    ['B', 'a', 'a10', 'a2'],
+  );
+});
+
+test('does not modify the input', () => {
+  const readings = [r('b', 70_000, 1), r('a', 2_000, null), r('b', 66_000, 3), r('a', 1_000, 2)];
+  const before = structuredClone(readings);
+  summarize(readings, config);
+  assert.deepEqual(readings, before);
+});
+
+test('windows are sorted within each device when both arrive out of order', () => {
+  const out = summarize(
+    [r('b', 130_000, 1), r('a', 190_000, 1), r('b', 10_000, 1), r('a', 70_000, 1), r('b', 70_000, 1), r('a', 10_000, 1)],
+    { ...config, maxLatenessMs: 200_000 },
+  );
+  assert.deepEqual(
+    out.map((w) => [w.deviceId, w.windowStart]),
+    [
+      ['a', 0],
+      ['a', 60_000],
+      ['a', 180_000],
+      ['b', 0],
+      ['b', 60_000],
+      ['b', 120_000],
+    ],
+  );
 });
