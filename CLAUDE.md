@@ -49,3 +49,8 @@ There is no linter, so keep to these by hand:
 
 - Put a blank line before and after each `if` block, unless it is the first or last thing in its enclosing block.
 - Always use braces for `if`, even for a single statement: `{` on the same line after a space, `}` on its own line.
+
+## Pull requests
+
+- When a tier is complete and pushed, offer to open a PR from its branch into `main`. Open it only after approval.
+- Include a clear title, a short description of what was added, and a "How to test" section.
