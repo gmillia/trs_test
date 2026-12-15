@@ -23,24 +23,29 @@ export function createStream(config: Config): Stream {
   const stateByDevice: StateByDevice = new Map();
 
   return {
-    push(reading) {
-      let device = stateByDevice.get(reading.deviceId);
-
-      if (device === undefined) {
-        device = createDeviceState();
-        stateByDevice.set(reading.deviceId, device);
-      }
-
-      return pushDeviceReading(device, reading, config);
-    },
-
-    end() {
-      const openWindows = summarizeOpenWindows(stateByDevice);
-      stateByDevice.clear();
-
-      return openWindows;
-    },
+    push: (reading) => pushReading(stateByDevice, reading, config),
+    end: () => endStream(stateByDevice),
   };
+}
+
+/** Passes `reading` to its device's state, creating it if needed. Returns the windows that just became final. */
+function pushReading(stateByDevice: StateByDevice, reading: Reading, config: Config): WindowSummary[] {
+  let device = stateByDevice.get(reading.deviceId);
+
+  if (device === undefined) {
+    device = createDeviceState();
+    stateByDevice.set(reading.deviceId, device);
+  }
+
+  return pushDeviceReading(device, reading, config);
+}
+
+/** Returns the windows that are still open, and clears the state of every device. */
+function endStream(stateByDevice: StateByDevice): WindowSummary[] {
+  const openWindows = summarizeOpenWindows(stateByDevice);
+  stateByDevice.clear();
+
+  return openWindows;
 }
 
 /** The summaries of every window that is still open, for all devices. */
