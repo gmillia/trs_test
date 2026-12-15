@@ -53,7 +53,7 @@ test('addToWindow keeps windows separate', () => {
 });
 
 test('averageOf divides the sum by the count without rounding', () => {
-  assert.equal(averageOf({ count: 3, min: 1, max: 2, sum: 5 }), 5 / 3);
+  assert.equal(averageOf(5, 3), 5 / 3);
 });
 
 test('toWindowSummary builds the output from the totals', () => {

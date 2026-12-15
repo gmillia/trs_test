@@ -9,7 +9,7 @@ export type AcceptedReading = {
 };
 
 /** What `ingestReadings` tracks for one device while it reads the input. */
-type DeviceState = {
+type IngestState = {
   /** Every `seq` that has arrived, including those of dropped readings. */
   seenSeqs: Set<number>;
   /** Newest accepted `ts`, or undefined until a reading is accepted. */
@@ -23,15 +23,15 @@ type DeviceState = {
  * update the device's newest `ts`.
  */
 export function ingestReadings(readings: Reading[], config: Config): AcceptedReading[] {
-  const devices = new Map<string, DeviceState>();
+  const stateByDevice = new Map<string, IngestState>();
   const accepted: AcceptedReading[] = [];
 
   for (const { deviceId, ts, seq, value } of readings) {
-    let device = devices.get(deviceId);
+    let device = stateByDevice.get(deviceId);
 
     if (device === undefined) {
-      device = { seenSeqs: new Set(), newestTs: undefined };
-      devices.set(deviceId, device);
+      device = { seenSeqs: new Set<number>(), newestTs: undefined };
+      stateByDevice.set(deviceId, device);
     }
 
     if (isSeqSeenForDevice(device.seenSeqs, seq)) {
@@ -41,8 +41,7 @@ export function ingestReadings(readings: Reading[], config: Config): AcceptedRea
     // Record the seq before the other checks: a resend of a dropped reading is still a duplicate.
     device.seenSeqs.add(seq);
 
-    // isValidValue also rejects null; the explicit check is what narrows the type.
-    if (value === null || !isValidValue(value, config.validRange)) {
+    if (value === null || !isValidValue(value, config.validRange.min, config.validRange.max)) {
       continue;
     }
 
@@ -58,6 +57,6 @@ export function ingestReadings(readings: Reading[], config: Config): AcceptedRea
 }
 
 /** Whether `seq` has already arrived from the device that `deviceSeenSeqs` belongs to. */
-export function isSeqSeenForDevice(deviceSeenSeqs: ReadonlySet<number>, seq: number): boolean {
+export function isSeqSeenForDevice(deviceSeenSeqs: Set<number>, seq: number): boolean {
   return deviceSeenSeqs.has(seq);
 }

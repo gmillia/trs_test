@@ -21,7 +21,7 @@ export function detectGaps(readings: Reading[], config: Config): Gap[] {
 
 /** Collects the timestamps of each device, in arrival order. */
 function groupTimestampsByDevice(readings: AcceptedReading[]): TimestampsByDevice {
-  const timestampsByDevice: TimestampsByDevice = new Map();
+  const timestampsByDevice: TimestampsByDevice = new Map<string, number[]>();
 
   for (const { deviceId, ts } of readings) {
     let timestamps = timestampsByDevice.get(deviceId);
