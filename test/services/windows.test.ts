@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addToWindow, averageOf, windowStartOf, type WindowStats } from '../src/windows.ts';
+import { addToWindow, averageOf, windowStartOf, type WindowStats } from '../../src/services/windows.ts';
 
 test('windowStartOf rounds down to a multiple of windowMs', () => {
   assert.equal(windowStartOf(60_000, 60_000), 60_000);

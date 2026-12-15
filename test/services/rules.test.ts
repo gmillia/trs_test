@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isTooLate, isValidValue } from '../src/rules.ts';
+import { isTooLate, isValidValue } from '../../src/services/rules.ts';
 
 const validRange = { min: -40, max: 125 };
 

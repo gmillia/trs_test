@@ -6,7 +6,7 @@ The task is described in `README.md`, split into tiers. These rules cover how we
 
 - Work only on the step we agreed on. No extra features, refactors or "while I'm here" fixes; mention ideas instead of implementing them.
 - One step is one function or piece of functionality, together with its unit tests.
-- Each tier has its own branch, created from an up-to-date `main`: `tier-1`, `tier-2`, `tier-3`. Merging to `main` is the user's decision.
+- Each tier has its own branch, created from an up-to-date `main`: `tier-1`, `tier-2-gaps`, `tier-2-streaming`, `tier-3`. Tier 2 is split into two parts, each with its own branch and PR. Merging to `main` is the user's decision.
 
 ## The loop for each step
 
@@ -40,7 +40,7 @@ Before saying a tier is complete, run the full `npm run test` and `npx tsc`, and
 - Node runs the `.ts` files directly, so use erasable syntax only: no `enum`, `namespace` or constructor parameter properties.
 - Import with `.ts` extensions, and use `import type` for types.
 - Keep the exports and signatures in `src/index.ts` working.
-- Tests go in `test/*.test.ts` and use `node:test`.
+- Tests go in `test/`, mirroring `src/` (e.g. `test/services/rules.test.ts`), and use `node:test`.
 - Record assumptions, skipped work and any new dependency or structural change in `NOTES.md`.
 
 ## Code style
@@ -49,6 +49,7 @@ There is no linter, so keep to these by hand:
 
 - Put a blank line before and after each `if` block, unless it is the first or last thing in its enclosing block.
 - Always use braces for `if`, even for a single statement: `{` on the same line after a space, `}` on its own line.
+- Give functions names that describe what they do.
 
 ## Pull requests
 

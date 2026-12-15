@@ -1,4 +1,4 @@
-import type { Config, Reading } from './types.ts';
+import type { Config, Reading } from '../types.ts';
 
 /** Whether `value` is a finite number within `validRange` (bounds inclusive). */
 export function isValidValue(value: Reading['value'], validRange: Config['validRange']): boolean {
