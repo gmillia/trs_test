@@ -20,7 +20,7 @@ type StateByDevice = Map<string, DeviceState>;
  * final. `end` returns the windows still open and clears everything, so do not push after it.
  */
 export function createStream(config: Config): Stream {
-  const stateByDevice: StateByDevice = new Map();
+  const stateByDevice: StateByDevice = new Map<string, DeviceState>();
 
   return {
     push: (reading) => pushReading(stateByDevice, reading, config),
