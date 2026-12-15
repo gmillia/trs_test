@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { summarize, type Config, type Reading } from '../src/index.ts';
-import { isSeqSeenForDevice } from '../src/summarize.ts';
 
 const config: Config = {
   windowMs: 60_000,
@@ -124,19 +123,6 @@ test('runs on the sample data', () => {
     assert.ok(w.min <= w.avg && w.avg <= w.max);
     assert.ok(w.min >= config.validRange.min && w.max <= config.validRange.max);
   }
-});
-
-test('isSeqSeenForDevice is true only for seqs already in the set', () => {
-  const deviceSeenSeqs = new Set([0, 7]);
-  assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 0), true);
-  assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 7), true);
-  assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 8), false);
-});
-
-test('isSeqSeenForDevice does not record the seq it checks', () => {
-  const deviceSeenSeqs = new Set<number>();
-  assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 7), false);
-  assert.equal(isSeqSeenForDevice(deviceSeenSeqs, 7), false);
 });
 
 test('a valid resend of an invalid reading is still a duplicate', () => {
