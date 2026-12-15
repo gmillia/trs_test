@@ -1,5 +1,5 @@
 import { ingestReadings } from './services/ingestReadings.ts';
-import { addToWindow, averageOf, windowStartOf, type WindowStats } from './services/windows.ts';
+import { addToWindow, toWindowSummary, windowStartOf, type WindowStats } from './services/windows.ts';
 import type { Config, Reading, WindowSummary } from './types.ts';
 
 /** Totals per window, keyed by window start. */
@@ -31,16 +31,15 @@ export function summarize(readings: Reading[], config: Config): WindowSummary[] 
 }
 
 /**
- * Turn the totals into the output: build one summary per device and window, computing the
- * average, then sort them with `compareSummaries`.
+ * Turn the totals into the output: build one summary per device and window, then sort them with
+ * `compareSummaries`.
  */
 function toSortedSummaries(devices: Map<string, DeviceWindows>): WindowSummary[] {
   const summaries: WindowSummary[] = [];
 
   for (const [deviceId, windows] of devices) {
     for (const [windowStart, stats] of windows) {
-      const { count, min, max } = stats;
-      summaries.push({ deviceId, windowStart, count, min, max, avg: averageOf(stats) });
+      summaries.push(toWindowSummary(deviceId, windowStart, stats));
     }
   }
 
